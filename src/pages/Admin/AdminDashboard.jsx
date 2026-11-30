@@ -2,14 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase, PDF_BUCKET } from '../../lib/supabaseClient'
 import { useAuth } from '../../context/AuthContext'
-import { db } from '../../firebase'
-import {
-  collection,
-  getDocs,
-  doc,
-  updateDoc,
-  deleteDoc
-} from 'firebase/firestore'
 
 // صفحة إدارة تعليقات التطبيقات
 import AdminComments from './AdminComments'
@@ -539,7 +531,7 @@ function UploadManager() {
 
 
 // ==========================================
-// إدارة التبرعات - Firebase
+// إدارة التبرعات - Supabase
 // ==========================================
 
 function DonationsManager() {
@@ -547,23 +539,18 @@ function DonationsManager() {
   const [loading, setLoading] = useState(true)
 
   async function fetchDonations() {
-    try {
-      const querySnapshot = await getDocs(
-        collection(db, 'donations')
-      )
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('donations')
+      .select('*')
+      .order('created_at', { ascending: false })
 
-      const list = querySnapshot.docs.map(item => ({
-        id: item.id,
-        ...item.data()
-      }))
-
-      setDonations(list)
-
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setLoading(false)
+    if (error) {
+      console.error('Error fetching donations:', error)
+    } else {
+      setDonations(data || [])
     }
+    setLoading(false)
   }
 
   useEffect(() => {
@@ -571,30 +558,35 @@ function DonationsManager() {
   }, [])
 
   async function handleStatus(id, newStatus) {
-    try {
-      await updateDoc(doc(db, 'donations', id), {
-        status: newStatus
-      })
+    const { error } = await supabase
+      .from('donations')
+      .update({ status: newStatus })
+      .eq('id', id)
 
-      fetchDonations()
-
-    } catch (err) {
-      console.error(err)
-      alert('حدث خطأ أثناء تحديث الحالة')
+    if (error) {
+      console.error(error)
+      alert('حدث خطأ أثناء تحديث الحالة: ' + error.message)
+      return
     }
+
+    fetchDonations()
   }
 
   async function handleDelete(id) {
     if (!window.confirm('هل أنت متأكد من الحذف؟')) return
 
-    try {
-      await deleteDoc(doc(db, 'donations', id))
-      fetchDonations()
+    const { error } = await supabase
+      .from('donations')
+      .delete()
+      .eq('id', id)
 
-    } catch (err) {
-      console.error(err)
-      alert('حدث خطأ أثناء الحذف')
+    if (error) {
+      console.error(error)
+      alert('حدث خطأ أثناء الحذف: ' + error.message)
+      return
     }
+
+    fetchDonations()
   }
 
   if (loading) {

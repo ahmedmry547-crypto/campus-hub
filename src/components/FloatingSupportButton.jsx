@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { db } from '../firebase';
-import { collection, addDoc } from 'firebase/firestore';
+import { supabase } from '../lib/supabaseClient';
 
 export default function FloatingSupportButton() {
     const [showModal, setShowModal] = useState(false);
@@ -16,18 +15,26 @@ export default function FloatingSupportButton() {
 
         setLoading(true);
         try {
-            await addDoc(collection(db, "donations"), {
-                name: name.trim(),
-                amount: Number(amount),
-                status: 'pending',
-                createdAt: new Date()
-            });
-            setLoading(false);
+            const { error } = await supabase
+                .from('donations') // لو اسم الجدول في Supabase عندك supporters غيّر الكلمة دي
+                .insert([
+                    {
+                        name: name.trim(),
+                        amount: Number(amount),
+                        status: 'pending'
+                    }
+                ]);
+
+            if (error) throw error;
+
             setSubmitted(true);
+            setName('');
+            setAmount('');
         } catch (error) {
             console.error("Error adding donation: ", error);
+            alert("حدث خطأ أثناء الإرسال: " + (error.message || "تأكد من الاتصال بالإنترنت"));
+        } finally {
             setLoading(false);
-            alert("حدث خطأ أثناء الإرسال، تأكد من الاتصال بالإنترنت.");
         }
     };
 

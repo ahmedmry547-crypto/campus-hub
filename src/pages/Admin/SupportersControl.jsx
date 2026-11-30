@@ -1,34 +1,56 @@
 import React, { useEffect, useState } from 'react';
-import { db } from '../../firebase';
-import { collection, query, orderBy, onSnapshot, updateDoc, doc, deleteDoc } from 'firebase/firestore';
+import { supabase } from '../../lib/supabaseClient';
 
 export default function SupportersControl() {
     const [donations, setDonations] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    const fetchDonations = async () => {
+        setLoading(true);
+        const { data, error } = await supabase
+            .from('donations')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            console.error("Error fetching donations: ", error);
+        } else {
+            setDonations(data || []);
+        }
+        setLoading(false);
+    };
 
     useEffect(() => {
-        // جلب كل التبرعات (المعلقة والمقبولة) للمراجعة
-        const q = query(collection(db, "donations"), orderBy("createdAt", "desc"));
-        const unsubscribe = onSnapshot(q, (snapshot) => {
-            const list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            setDonations(list);
-        });
-
-        return () => unsubscribe();
+        fetchDonations();
     }, []);
 
     const handleApprove = async (id) => {
-        try {
-            await updateDoc(doc(db, "donations", id), { status: 'approved' });
-        } catch (error) {
+        const { error } = await supabase
+            .from('donations')
+            .update({ status: 'approved' })
+            .eq('id', id);
+
+        if (error) {
             console.error("Error updating status: ", error);
+            alert("حدث خطأ أثناء القبول: " + error.message);
+        } else {
+            setDonations((prev) =>
+                prev.map((item) => (item.id === id ? { ...item, status: 'approved' } : item))
+            );
         }
     };
 
     const handleDelete = async (id) => {
-        try {
-            await deleteDoc(doc(db, "donations", id));
-        } catch (error) {
+        const { error } = await supabase
+            .from('donations')
+            .delete()
+            .eq('id', id);
+
+        if (error) {
             console.error("Error deleting donation: ", error);
+            alert("حدث خطأ أثناء الحذف: " + error.message);
+        } else {
+            setDonations((prev) => prev.filter((item) => item.id !== id));
         }
     };
 
@@ -36,7 +58,9 @@ export default function SupportersControl() {
         <div className="max-w-4xl mx-auto my-8 p-6 bg-white rounded-2xl shadow-sm border border-gray-100 text-right">
             <h2 className="text-2xl font-bold text-gray-800 mb-6">لوحة تحكم الداعمين ⚙️</h2>
 
-            {donations.length === 0 ? (
+            {loading ? (
+                <p className="text-gray-400 text-center py-8">جاري التحميل...</p>
+            ) : donations.length === 0 ? (
                 <p className="text-gray-400 text-center py-8">لا توجد طلبات دعم حتى الآن.</p>
             ) : (
                 <div className="overflow-x-auto">
@@ -56,8 +80,8 @@ export default function SupportersControl() {
                                     <td className="p-3 font-semibold text-gray-600">{item.amount} ج.م</td>
                                     <td className="p-3">
                                         <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${item.status === 'approved'
-                                                ? 'bg-green-100 text-green-800'
-                                                : 'bg-amber-100 text-amber-800'
+                                            ? 'bg-green-100 text-green-800'
+                                            : 'bg-amber-100 text-amber-800'
                                             }`}>
                                             {item.status === 'approved' ? 'مقبول (معروض)' : 'معلق للمراجعة'}
                                         </span>

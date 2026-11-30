@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { db } from '../firebase'
-import {
-    collection,
-    query,
-    where,
-    onSnapshot
-} from 'firebase/firestore'
+import { supabase } from '../lib/supabaseClient'
 
 import TopBar from './TopBar'
 import BottomNav from './BottomNav'
@@ -54,35 +48,39 @@ export default function SupportersWall() {
     const [error, setError] = useState(false)
 
     useEffect(() => {
-        const q = query(
-            collection(db, 'donations'),
-            where('status', '==', 'approved')
-        )
+        let isMounted = true
 
-        const unsubscribe = onSnapshot(
-            q,
-            (snapshot) => {
-                const list = snapshot.docs
-                    .map((doc) => ({
-                        id: doc.id,
-                        ...doc.data()
-                    }))
-                    .sort((a, b) => {
-                        return (Number(b.amount) || 0) - (Number(a.amount) || 0)
-                    })
+        async function fetchSupporters() {
+            setLoading(true)
+            const { data, error: supabaseError } = await supabase
+                .from('donations')
+                .select('*')
+                .eq('status', 'approved')
+                .order('amount', { ascending: false })
 
-                setSupporters(list)
-                setLoading(false)
-                setError(false)
-            },
-            (firebaseError) => {
-                console.error('Error loading supporters:', firebaseError)
+            if (!isMounted) return
+
+            if (supabaseError) {
+                console.error('Error loading supporters:', supabaseError)
                 setLoading(false)
                 setError(true)
+                return
             }
-        )
 
-        return () => unsubscribe()
+            const list = (data || []).sort((a, b) => {
+                return (Number(b.amount) || 0) - (Number(a.amount) || 0)
+            })
+
+            setSupporters(list)
+            setLoading(false)
+            setError(false)
+        }
+
+        fetchSupporters()
+
+        return () => {
+            isMounted = false
+        }
     }, [])
 
     return (
