@@ -1,7 +1,7 @@
 import { supabase, PDF_BUCKET } from './supabaseClient'
 import { dummyYears } from '../data/dummyData'
 
-const TTL = 7 * 24 * 60 * 60 * 1000 // 7 أيام
+const TTL = 3 * 60 * 1000 // 7 أيام
 const PREFIX = 'ch2:' // غيرته عشان الكاش الغلط القديم يتتجاهل لوحده
 const memory = new Map()
 const inflight = new Map()
