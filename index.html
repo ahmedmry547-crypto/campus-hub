@@ -18,8 +18,7 @@
     body,
     html {
       width: 100%;
-      height: 100%;
-      overflow: hidden;
+      min-height: 100%;
       background: #0b182b;
       color: #ffffff;
     }
@@ -33,6 +32,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
     }
 
     .card {
@@ -40,11 +40,12 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(12px);
       border-radius: 24px;
-      max-width: 460px;
+      max-width: 470px;
       width: 100%;
-      padding: 32px 24px;
+      padding: 30px 24px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      margin: auto;
     }
 
     .badge {
@@ -56,11 +57,11 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     h1 {
-      font-size: 24px;
+      font-size: 23px;
       font-weight: 800;
       margin-bottom: 14px;
       line-height: 1.4;
@@ -71,12 +72,28 @@
       font-size: 15px;
       line-height: 1.8;
       color: #cbd5e1;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .highlight {
       color: #38bdf8;
       font-weight: 700;
+    }
+
+    .disclaimer-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #94a3b8;
+      margin-bottom: 22px;
+      text-align: right;
+    }
+
+    .disclaimer-box strong {
+      color: #e2e8f0;
     }
 
     .whatsapp-btn {
@@ -102,7 +119,7 @@
     }
 
     .footer-note {
-      margin-top: 18px;
+      margin-top: 16px;
       font-size: 12px;
       color: #94a3b8;
     }
@@ -115,19 +132,25 @@
       <div class="badge">⚠️ تم إيقاف الدعم عن هذه المنصة</div>
       <h1>انتقلنا بالكامل إلى تطبيق «دفتري» الجديد 🚀</h1>
       <p>
-        عزيزي الطالب، نعتذر لك — تم إيقاف العمل والتحديثات على هذه المنصة القديمة نهائياً، وتم نقل جميع المحاضرات
-        والملخصات والمساعد الذكي إلى <span class="highlight">تطبيق «دفتري»</span> الرسمي بتجربة أسرع وأقوى.
+        عزيزي الطالب، نعتذر لك — تم إيقاف العمل والتحديثات على هذه النسخة القديمة نهائياً، وانتقلنا بالكامل إلى
+        <span class="highlight">تطبيق «دفتري»</span> (المساعد الذكي للمذاكرة) بتجربة أسرع وبدون قيود.
         <br><br>
-        لتحميل التطبيق ومعرفة كافة التفاصيل والاستفسارات، انضم الآن لجروب الواتساب الرسمي:
+        لمتابعة التحديثات، الأكواد المجانية، ومعرفة تفاصيل تحميل التطبيق، انضم الآن لقناتنا الرسمية على واتساب:
       </p>
 
-      <a href="https://chat.whatsapp.com/BaxSy1rkDf34CKhxIjzqGi?s=cl&p=a&iam=2" target="_blank"
-        rel="noopener noreferrer" class="whatsapp-btn">
-        <span>انضم لجروب الواتساب الآن</span>
+      <div class="disclaimer-box">
+        <strong>تنويه هام:</strong> «دفتري» هو أداة تقنية مستقلة تعتمد على الذكاء الاصطناعي لمساعدة الطلاب في تنظيم
+        المذاكرة وتلخيص ملفاتهم الشخصية، <strong>ولا يقوم التطبيق ببيع أي محاضرات أو محتوى دراسي</strong>، وأي اشتراك
+        رمزي مخصص لتغطية تكاليف السيرفرات وتشغيل الذكاء الاصطناعي فقط.
+      </div>
+
+      <a href="https://whatsapp.com/channel/0029Vb9Mis75EjxsglwZWx3u" target="_blank" rel="noopener noreferrer"
+        class="whatsapp-btn">
+        <span>تابع قناة الواتساب الرسمية الآن</span>
       </a>
 
       <div class="footer-note">
-        لا يمكن الوصول للمحتوى من هذا الرابط بعد الآن
+        لا يمكن الوصول للخدمة من هذا الرابط بعد الآن
       </div>
     </div>
   </div>
