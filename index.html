@@ -4,6 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>تنويه هام - الانتقال إلى تطبيق دفتري</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -88,12 +91,29 @@
       font-size: 12.5px;
       line-height: 1.7;
       color: #94a3b8;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       text-align: right;
     }
 
     .disclaimer-box strong {
       color: #e2e8f0;
+    }
+
+    .redirect-status {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #4ade80;
+      margin-bottom: 14px;
+    }
+
+    .redirect-status span {
+      display: inline-block;
+      background: rgba(74, 222, 128, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 8px;
+      padding: 1px 9px;
+      margin: 0 3px;
+      color: #ffffff;
     }
 
     .whatsapp-btn {
@@ -134,8 +154,6 @@
       <p>
         عزيزي الطالب، نعتذر لك — تم إيقاف العمل والتحديثات على هذه النسخة القديمة نهائياً، وانتقلنا بالكامل إلى
         <span class="highlight">تطبيق «دفتري»</span> (المساعد الذكي للمذاكرة) بتجربة أسرع وبدون قيود.
-        <br><br>
-        لمتابعة التحديثات، الأكواد المجانية، ومعرفة تفاصيل تحميل التطبيق، انضم الآن لقناتنا الرسمية على واتساب:
       </p>
 
       <div class="disclaimer-box">
@@ -144,18 +162,23 @@
         رمزي مخصص لتغطية تكاليف السيرفرات وتشغيل الذكاء الاصطناعي فقط.
       </div>
 
-      <a href="https://whatsapp.com/channel/0029Vb9Mis75EjxsglwZWx3u" target="_blank" rel="noopener noreferrer"
-        class="whatsapp-btn">
-        <span>تابع قناة الواتساب الرسمية الآن</span>
+      <div class="redirect-status">
+        ⏳ جاري تحويلك تلقائياً لقناة الواتساب خلال <span id="countdown">10</span> ثوانٍ...
+      </div>
+
+      <a href="https://whatsapp.com/channel/0029Vb9Mis75EjxsglwZWx3u" class="whatsapp-btn">
+        <span>الانتقال لقناة الواتساب الآن</span>
       </a>
 
       <div class="footer-note">
-        لا يمكن الوصول للخدمة من هذا الرابط بعد الآن
+        إذا لم يتم التحويل تلقائياً، اضغط على الزر بالأعلى
       </div>
     </div>
   </div>
 
   <script>
+    const CHANNEL_URL = "https://whatsapp.com/channel/0029Vb9Mis75EjxsglwZWx3u";
+
     history.pushState(null, null, location.href);
     window.onpopstate = function () {
       history.go(1);
@@ -163,7 +186,46 @@
     document.addEventListener('contextmenu', function (e) {
       e.preventDefault();
     });
+
+    (async function () {
+      let needsReload = false;
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            await reg.unregister();
+            needsReload = true;
+          }
+        }
+        if ('caches' in window) {
+          const cacheNames = await caches.keys();
+          for (const name of cacheNames) {
+            await caches.delete(name);
+            needsReload = true;
+          }
+        }
+      } catch (e) { }
+
+      if (needsReload && !sessionStorage.getItem('sw_cleared')) {
+        sessionStorage.setItem('sw_cleared', '1');
+        window.location.reload();
+        return;
+      }
+
+      let seconds = 10;
+      const counterEl = document.getElementById('countdown');
+      const timer = setInterval(function () {
+        seconds--;
+        if (counterEl && seconds > 0) {
+          counterEl.textContent = seconds;
+        }
+        if (seconds <= 0) {
+          clearInterval(timer);
+          window.location.href = CHANNEL_URL;
+        }
+      }, 1000);
+    })();
   </script>
 </body>
 
-</html>
+</html>s
